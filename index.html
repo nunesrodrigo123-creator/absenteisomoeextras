@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard de Ponto | Azul Logística</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23003DA5'/%3E%3Cpath d='M32 10c-9.4 0-17 7.4-17 16.6C15 39 32 54 32 54s17-15 17-27.4C49 17.4 41.4 10 32 10z' fill='%23fff'/%3E%3Ccircle cx='32' cy='27' r='7' fill='%2300A9E0'/%3E%3C/svg%3E">
+<style>
+:root{
+  --azul:#003DA5; --azul-esc:#002A75; --ciano:#00A9E0; --ciano-cl:#E6F6FD;
+  --bg:#F2F6FB; --card:#fff; --txt:#14213D; --mut:#64748B; --linha:#E2E8F0;
+  --ok:#16A34A; --warn:#F59E0B; --err:#DC2626;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.4}
+header{background:linear-gradient(120deg,var(--azul-esc),var(--azul) 60%,#0A5BD1);color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(0,30,90,.25)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{height:44px;width:auto}
+.brand .sub{font-size:12px;opacity:.85;letter-spacing:.4px;border-left:1px solid rgba(255,255,255,.35);padding-left:12px}
+.brand .sub b{display:block;font-size:15px;letter-spacing:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 14px;font-weight:600;font-size:13px;transition:.15s}
+.btn-w{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-w:hover{background:rgba(255,255,255,.28)}
+.btn-p{background:var(--ciano);color:#fff}.btn-p:hover{background:#0090BE}
+.btn-s{background:var(--ciano-cl);color:var(--azul)}.btn-s:hover{background:#cfeefb}
+.btn-d{background:#FEE2E2;color:var(--err)}.btn-d:hover{background:#fdcaca}
+main{max-width:1280px;margin:0 auto;padding:24px 20px 60px}
+.periodo{display:flex;align-items:center;gap:10px;margin-bottom:18px;color:var(--mut);font-size:14px;flex-wrap:wrap}
+.periodo input{border:1px solid var(--linha);border-radius:8px;padding:7px 10px;font:inherit;color:var(--azul);font-weight:700;width:210px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border-radius:14px;padding:16px 18px;border-left:5px solid var(--azul);box-shadow:0 1px 3px rgba(15,40,90,.08)}
+.kpi.c2{border-color:var(--ciano)}.kpi.c3{border-color:var(--warn)}.kpi.c4{border-color:var(--err)}.kpi.c5{border-color:var(--ok)}
+.kpi small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.kpi .v{font-size:28px;font-weight:800;color:var(--azul);margin-top:4px}
+.kpi .d{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:20px}
+.card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(15,40,90,.08)}
+.card h3{font-size:15px;color:var(--azul);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h3::before{content:"";width:4px;height:16px;background:var(--ciano);border-radius:2px}
+.bar{display:grid;grid-template-columns:150px 1fr 56px;gap:8px;align-items:center;margin-bottom:8px;font-size:12px}
+.bar .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{background:#EEF3FA;border-radius:6px;height:14px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--azul),var(--ciano))}
+.bar.f .t i{background:linear-gradient(90deg,#B91C1C,#F59E0B)}
+.bar .x{text-align:right;font-weight:700;color:var(--azul)}
+.donut{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center}
+.leg div{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools input,.tools select{border:1px solid var(--linha);border-radius:8px;padding:9px 12px;font:inherit;font-size:13px;background:#fff}
+.tools input[type=search]{flex:1;min-width:200px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--azul);color:#fff;text-align:left;padding:10px 12px;cursor:pointer;white-space:nowrap;user-select:none;position:sticky;top:0}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0;cursor:default}
+td{padding:9px 12px;border-bottom:1px solid var(--linha)}
+tr:hover td{background:#F7FAFF}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.t-ok{background:#DCFCE7;color:#166534}.t-w{background:#FEF3C7;color:#92400E}.t-e{background:#FEE2E2;color:#991B1B}
+td.act{white-space:nowrap}td.act button{padding:5px 9px;font-size:12px;margin-right:4px}
+.modal{position:fixed;inset:0;background:rgba(0,20,60,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.box{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.box h2{color:var(--azul);margin-bottom:16px;font-size:18px}
+.box label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+.box input[type=text],.box input[type=number]{width:100%;border:1px solid var(--linha);border-radius:8px;padding:10px 12px;font:inherit}
+.box input:focus,.tools input:focus,.periodo input:focus{outline:2px solid var(--ciano);border-color:var(--ciano)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px}
+.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+@media(max-width:600px){header{padding:12px 14px}.bar{grid-template-columns:110px 1fr 48px}}
+@media print{header .actions,.tools,td.act,th:last-child,.noprint{display:none!important}header{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <!-- Logo Azul Logística (recriação vetorial) -->
+    <svg viewBox="0 0 250 56" xmlns="http://www.w3.org/2000/svg" aria-label="Azul Logística">
+      <path d="M26 3C15.5 3 7 11.2 7 21.4 7 35 26 52 26 52s19-17 19-30.6C45 11.2 36.5 3 26 3z" fill="#fff"/>
+      <circle cx="26" cy="21" r="8.5" fill="#00A9E0"/>
+      <path d="M21.5 24.5l4.5-9 4.5 9h-2.6l-.9-2h-2l-.9 2z" fill="#fff"/>
+      <text x="56" y="30" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="800" fill="#fff" letter-spacing="-.5">azul</text>
+      <text x="57" y="47" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="600" fill="#7DD8F5" letter-spacing="3.2">LOGÍSTICA</text>
+    </svg>
+    <div class="sub"><b>Dashboard de Ponto</b>Faltas &amp; Horas Extras 50%</div>
+  </div>
+  <div class="actions">
+    <button class="btn-p" onclick="abrir()">+ Novo funcionário</button>
+    <button class="btn-w" onclick="exportCSV()">Exportar CSV</button>
+    <button class="btn-w" onclick="exportJSON()">Backup (JSON)</button>
+    <button class="btn-w" onclick="document.getElementById('imp').click()">Importar backup</button>
+    <button class="btn-w" onclick="window.print()">Imprimir</button>
+    <input type="file" id="imp" accept=".json" hidden onchange="importJSON(this)">
+  </div>
+</header>
+
+<main>
+  <div class="periodo">Período de apuração: <input id="periodo" onchange="salvarPeriodo()"> <span class="noprint">· Fonte: EXTRATO JBENS</span></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <div class="card"><h3>Top 10 · Horas extras 50%</h3><div id="topExtra"></div></div>
+    <div class="card"><h3>Top 10 · Dias de falta</h3><div id="topFalta"></div></div>
+    <div class="card"><h3>Situação do quadro</h3><div class="donut" id="donut"></div></div>
+  </section>
+
+  <section class="card">
+    <h3>Funcionários</h3>
+    <div class="tools">
+      <input type="search" id="busca" placeholder="Buscar por nome..." oninput="render()">
+      <select id="filtro" onchange="render()">
+        <option value="todos">Todos</option>
+        <option value="falta">Com falta</option>
+        <option value="extra">Com hora extra</option>
+        <option value="ambos">Falta + extra</option>
+        <option value="nada">Sem ocorrência</option>
+        <option value="mark">Marcados (*)</option>
+      </select>
+      <span id="cont" class="note" style="margin:0"></span>
+    </div>
+    <div class="tw"><table>
+      <thead><tr>
+        <th onclick="ord('nome')">Nome ⇅</th><th onclick="ord('faltas')">Dias de falta ⇅</th>
+        <th onclick="ord('extra')">Extra 50% ⇅</th><th>Situação</th><th>Ações</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <p class="note noprint">Os dados ficam salvos neste navegador (banco de dados local). Use “Backup (JSON)” para guardar uma cópia ou levar para outro computador.
+      <a href="#" onclick="restaurar();return false" style="color:var(--azul)">Restaurar dados originais da planilha</a></p>
+  </section>
+</main>
+<footer>Azul Logística · Dashboard de Ponto · Gerado a partir de “EXTRATO PERÍODO 16/11 a 15/12 JBENS”</footer>
+
+<div class="modal" id="modal"><div class="box">
+  <h2 id="mt">Novo funcionário</h2>
+  <label>Nome do funcionário</label><input type="text" id="fNome">
+  <div class="row2">
+    <div><label>Dias de falta</label><input type="number" id="fFalta" min="0" value="0"></div>
+    <div><label>Extra 50% (h)</label><input type="number" id="fH" min="0" value="0"></div>
+  </div>
+  <div class="row2">
+    <div><label>Extra 50% (min)</label><input type="number" id="fM" min="0" max="59" value="0"></div>
+    <div></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="fMark"> Marcado com * na planilha</label>
+  <div class="foot"><button class="btn-s" onclick="fechar()">Cancelar</button><button class="btn-p" onclick="salvar()">Salvar</button></div>
+</div></div>
+
+<script>
+const SEED = [["ADRIAN DE SOUSA BARBOSA DA SILVA", 0, 0, false], ["Adriana Carla de Almeida Silva", 0, 483, false], ["ALBERTO BARBOSA JUNIOR", 0, 163, false], ["ALEFY SANTOS CORREIA", 0, 274, false], ["ALEX YBANES ARAY", 2, 0, false], ["ALEXANDRE JORGE EDUARDO DA SILVA", 0, 474, false], ["AMANDA CARDOSO RAMOS", 0, 283, false], ["ANA PAULA SANTANA SANTOS", 0, 83, false], ["ANDREA DE SOUSA NASCIMENTO", 0, 824, true], ["ANGELICA DEL VALLE CASTRO RIVAS", 0, 360, false], ["ANTONIO DAVI DA SILVA E SILVA", 0, 102, true], ["ARIANE ESTEFANI SILVA DOS SANTOS", 0, 418, false], ["ARISTIDES RONDON DUENTES", 0, 139, false], ["BEATRIZ APARECIDA MARTINS SILVA", 1, 30, false], ["BEATRIZ MODA DE JESUS", 0, 144, false], ["BRENDA ESTEVÃO DOS SANTOS", 6, 48, false], ["BRENO SANTOS DE SOUZA", 0, 46, false], ["BRUNO APARECIDO SEMIÃO DA CRUZ", 0, 0, false], ["CAMILA ALVES FERREIRA", 0, 0, false], ["CAMILLY CRISTINE DE SOUZA FERREIRA", 0, 0, true], ["Caroline Alisson dos Reis Freire", 0, 0, false], ["CAROLINE INGRID CARVALHO LIRA", 1, 38, false], ["CESAR AUGUSTO PAREDES MARTINEZ", 0, 23, true], ["César Francisco Cedeno pincay", 0, 309, false], ["CLAUDINEA JESSICA DA SILVA", 0, 19, false], ["CLAUDINEY SILVA DOS SANTOS JUNIOR", 1, 91, true], ["CLERIS YSTANE DO NASCIMENTO ARAUJO", 0, 37, false], ["CRISOL DEL CARMEN RODRIGUEZ LOPEZ", 0, 518, true], ["Cristiano Conceição de Jesus", 2, 72, false], ["DGLAN SILVA SANTOS", 1, 0, false], ["DIONEIRA DEL VALLE BALZA GAMERO", 0, 89, false], ["EDINALDO DOS SANTOS MONTEIRO", 0, 0, false], ["EDUAR JOSE MATHEUS CASTILLO", 5, 12, false], ["ELISSANDRA DE HOLANDA COSTA", 0, 0, false], ["ERICK NUNES BORGES", 0, 296, false], ["ERIK FELIX DA SILVA", 2, 329, false], ["ERISE MADEUS", 0, 68, false], ["EVELI DANDARA BRITO DA SILVA", 0, 232, true], ["FABIANA APARECIDA DOS SANTOS", 1, 143, false], ["FABRICIA DIAS DE OLIVEIRA", 0, 47, false], ["FABRICIO ALMEIDA SOUZA", 0, 58, false], ["FABRICIO BIGI NORATO", 4, 249, false], ["FELIPE DA SILVA DE SOUSA", 0, 0, false], ["Felipe Gueas guedes", 5, 103, false], ["FLÁVIA CRISTINA COSTA SANTOS", 0, 355, false], ["FRANCISCO ESMAEL DA SILVA E SILVA", 0, 12, true], ["GABRIEL ANDRE DOS SANTOS VIEIRA", 0, 42, false], ["GABRIEL DOS REIS MIGUEL", 1, 36, false], ["Gabriel Thomaz Silva", 0, 697, false], ["Gilmarkysson Araujo Silva", 2, 45, false], ["GIRLANIO SILVA DE LIMA", 0, 30, false], ["GUSTAVO ALVES DE SOUZA", 0, 0, false], ["Hodylon Felipe Moreira", 0, 312, true], ["IGOR HENRIQUE DAMARIO", 2, 457, false], ["JEAN CARLOS DE ALMEIDA FERREIRA", 2, 76, false], ["JEAN FELIPE PEREIRA NASCIMENTO", 0, 30, false], ["JENNIFER APARECIDA RODRIGUES RIBEIRO", 0, 350, false], ["JOHENMI MARIANA VELASQUEZ VILLAROEL", 0, 38, false], ["JOICEQUELE CARLOS DA SILVA", 0, 0, false], ["JONATHAN DOS SANTOS SILVA", 4, 127, false], ["JONATHAN GABRIEL MODA DE JESUS", 0, 155, false], ["JONATO NASCIMENTO ALMEIDA", 0, 13, false], ["JOSÉ DE JESUS ALMEIDA", 0, 451, true], ["JOSE JEFERSON ALMEIDA DE OLIVEIRA", 0, 449, true], ["JOSÉ LUIZ PEREIRA DE ANDRADE", 0, 519, false], ["JOSE RIBAMAR LIMA", 0, 111, false], ["JOSE THIAGO SOARES DA SILVA", 3, 972, false], ["JOSELI OLIVEIRA DA SILVA", 0, 36, false], ["JOSELIA DE SOUZA DA SILVA", 0, 166, false], ["Josenaldo Viana de Jesus", 1, 55, false], ["JOSIANE MARQUES SILVA", 0, 611, false], ["JULIA TAMIRES DE OLIVEIRA DA COSTA", 0, 0, false], ["JULIO CESAR RODRIGUES ALVES", 0, 84, false], ["KAIO ROBSON PALHARES DO SANTOS", 0, 48, false], ["KAMILLY NASCIMENTO REIS", 0, 30, false], ["KEILA NASCIMENTO REIS", 0, 30, false], ["KELLY LUISANA ARIAS COLINA", 0, 73, false], ["KELWIN MATHEUS DE CAMPOS SILVA", 0, 0, false], ["KENYERLY NATHALY ARIAS COLINA", 2, 192, true], ["KESYA HELLEN DE SOUZA LEAL", 0, 53, false], ["KEYLIS CAROLINA FERNANDEZ MILANO", 0, 128, true], ["Laércio de Sousa Lima", 0, 0, true], ["LILIANE SANTOS NACUCHE", 1, 25, false], ["LINDAILDA FERREIRA EVANGELISTA", 0, 11, false], ["LISE VERNA SHEDIA DESIR", 0, 0, false], ["LUCAS FERNANDO OLIVEIRA DE MORAIS", 0, 195, false], ["LUIS FABIANO CAMPOS DA SILVA", 1, 19, true], ["LUIS FABIANO DA SILVA", 2, 49, false], ["Luis Nelson Baena Campos", 0, 203, false], ["LUIZ ANTONIO SILVERIO EVANGELISTA", 0, 12, false], ["MAIANA VITÓRIA DA SILVA", 0, 101, false], ["MARCOS RODRIGUES CARVALHO", 0, 158, false], ["MARIA JOSE SOARES DA SILVA", 0, 4, false], ["MARIA SILVANY PEREIRA LEITE SILVA", 0, 0, false], ["MARLON LUAN DE PAULA SILVEIRA", 0, 1159, false], ["MATHEUS HENRIQUE ASSALIM", 9, 20, false], ["MATHEUS HENRIQUE FERREIRA DIAS", 1, 25, false], ["MICHAEL VINICIO DA SILVA SANTOS", 1, 353, false], ["MICHEL RICHARDSON DE ARAUJO SILVA", 0, 0, false], ["MILAGRO TIBISAIS GUARAMATA REYES", 0, 7, true], ["MONICA GERMANO POLATO", 0, 172, false], ["MURILO GIMENES PAULA DE SOUZA", 3, 13, false], ["NADJANE DA CUNHA SANTOS", 0, 0, false], ["Nathallye Victoria Chagas Da Silva", 0, 44, false], ["NAWANE OLIVEIRA DIAS", 9, 73, false], ["NORELYS TAMARA MEDINA GIMENEZ", 0, 46, false], ["Ona Prinsilme", 0, 13, false], ["OTAVIO BERNARDO SOUZA DOS SANTOS", 0, 96, false], ["OTAVIO FERREIRA DE CAMPOS", 1, 14, false], ["OZANA ARAUJO AZEVEDO", 0, 0, false], ["PABLO HENRIQUE LOPES MOTA DA SILVA", 0, 301, false], ["PATRICIA CRUZ DE JESUS", 0, 0, false], ["Paulo Henrique Silva Oliveira", 0, 366, false], ["PAULO ROBERTO DA SILVA", 0, 0, false], ["Pedro Henrique Santos Ramalho", 0, 178, false], ["PEDRO NERES FERREIRA", 0, 102, false], ["RAFAELA DA SILVA LIGERO", 0, 51, true], ["RANIF DOS SANTOS", 1, 0, false], ["RAUL ROQUE NETO", 4, 0, false], ["RODOLFO AUGUSTO BENEDITO FERREIRA", 0, 541, false], ["RODRIGO DE OLIVEIRA DUTRA", 0, 296, false], ["ROSANA SILVA DO NASCIMENTO", 0, 78, true], ["SABRINA DA SILVA SANTOS DE LIRA JESUS", 0, 10, false], ["SARAH MARTINS CAMPOS", 0, 28, false], ["SELMA ALVES DOS SANTOS MAGALHÃES", 1, 0, false], ["SORAIA NUNCIATELI DE CAMARGO NOBRE", 0, 410, false], ["TAINARA SILVIA VIEIRA DE ARAÚJO", 0, 215, false], ["Tais de Jesus Feitosa", 0, 42, true], ["TAMIRES ALMEIDA LAUREANO", 0, 30, false], ["TATIANE RAPHANELI SASSO", 0, 214, false], ["TAUANA TACIANA DOS SANTOS", 1, 7, false], ["Thalison Nicolas Oliveira da Silva", 0, 970, false], ["Thiago Alves de Sousa", 2, 537, false], ["TIAGO ANDERSON MELO DE CARVALHO", 14, 457, false], ["VANESSA DOS SANTOS COIMBRA", 0, 0, false], ["VERONICA YRENE GUERRA MATA", 0, 228, true], ["VITOR CRUZ JUVENCIO DOS SANTOS", 0, 0, false], ["YALA VANESSA MENDES DE SOUZA", 0, 167, false], ["YENNIFER MARIA BLANCO TOVAR", 0, 294, false], ["YERNIS CAROLINA ROMERO RAMOS", 0, 89, false], ["YORGELIS DEL ROSARIO HERNANDEZ BORGES", 2, 79, false], ["YURI PEREIRA FERREIRA", 0, 388, false]];
+const SEED_PERIODO = "16/11 a 15/12";
+const KEY = "azul_ponto_db_v1", KP = "azul_ponto_periodo_v1";
+let db = [], sortK = "nome", sortD = 1, editId = null;
+
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+};
+function seed(){ return SEED.map((r,i)=>({id:i+1,nome:r[0],faltas:r[1],extra:r[2],mark:r[3]})) }
+function load(){
+  const s = store.get(KEY);
+  try{ db = s ? JSON.parse(s) : seed(); }catch(e){ db = seed(); }
+  document.getElementById("periodo").value = store.get(KP) || SEED_PERIODO;
+}
+function persist(){ store.set(KEY, JSON.stringify(db)); }
+function salvarPeriodo(){ store.set(KP, document.getElementById("periodo").value) }
+
+const fmt = m => m ? String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0") : "—";
+const fmtH = m => Math.floor(m/60)+"h"+(m%60?String(m%60).padStart(2,"0"):"");
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function stats(){
+  const tot = db.length;
+  const extraMin = db.reduce((a,r)=>a+r.extra,0);
+  const faltas = db.reduce((a,r)=>a+r.faltas,0);
+  const comF = db.filter(r=>r.faltas>0).length;
+  const comE = db.filter(r=>r.extra>0).length;
+  const nada = db.filter(r=>!r.faltas&&!r.extra).length;
+  const ambos = db.filter(r=>r.faltas>0&&r.extra>0).length;
+  return {tot,extraMin,faltas,comF,comE,nada,ambos};
+}
+
+function renderKpis(){
+  const s = stats();
+  const media = s.comE ? Math.round(s.extraMin/s.comE) : 0;
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><small>Funcionários</small><div class="v">${s.tot}</div><div class="d">no quadro</div></div>
+    <div class="kpi c2"><small>Total horas extras 50%</small><div class="v">${fmtH(s.extraMin)}</div><div class="d">${s.comE} funcionários com extra</div></div>
+    <div class="kpi c3"><small>Média por quem fez extra</small><div class="v">${fmt(media)}</div><div class="d">horas:minutos</div></div>
+    <div class="kpi c4"><small>Total dias de falta</small><div class="v">${s.faltas}</div><div class="d">${s.comF} funcionários com falta</div></div>
+    <div class="kpi c5"><small>Sem ocorrência</small><div class="v">${s.nada}</div><div class="d">${s.tot?Math.round(s.nada/s.tot*100):0}% do quadro</div></div>`;
+}
+
+function renderBars(){
+  const short = n => { const p = n.replace("*","").trim().split(/\s+/); return p.length>1 ? p[0]+" "+p[p.length-1] : p[0]; };
+  const te = [...db].filter(r=>r.extra>0).sort((a,b)=>b.extra-a.extra).slice(0,10);
+  const mx = te[0]?te[0].extra:1;
+  document.getElementById("topExtra").innerHTML = te.map(r=>`<div class="bar" title="${esc(r.nome)}"><span class="n">${esc(short(r.nome))}</span><span class="t"><i style="width:${r.extra/mx*100}%"></i></span><span class="x">${fmt(r.extra)}</span></div>`).join("") || "<p class='note'>Sem dados.</p>";
+  const tf = [...db].filter(r=>r.faltas>0).sort((a,b)=>b.faltas-a.faltas).slice(0,10);
+  const mf = tf[0]?tf[0].faltas:1;
+  document.getElementById("topFalta").innerHTML = tf.map(r=>`<div class="bar f" title="${esc(r.nome)}"><span class="n">${esc(short(r.nome))}</span><span class="t"><i style="width:${r.faltas/mf*100}%"></i></span><span class="x">${r.faltas}</span></div>`).join("") || "<p class='note'>Sem dados.</p>";
+}
+
+function renderDonut(){
+  const s = stats();
+  const so_f = s.comF - s.ambos, so_e = s.comE - s.ambos;
+  const parts = [
+    ["Sem ocorrência", s.nada, "#16A34A"],
+    ["Só hora extra", so_e, "#00A9E0"],
+    ["Só falta", so_f, "#DC2626"],
+    ["Falta + extra", s.ambos, "#F59E0B"]
+  ];
+  const T = s.tot || 1, R = 62, C = 2*Math.PI*R; let off = 0, arcs = "";
+  parts.forEach(p=>{ const len = p[1]/T*C; arcs += `<circle r="${R}" cx="80" cy="80" fill="none" stroke="${p[2]}" stroke-width="26" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`; off += len; });
+  document.getElementById("donut").innerHTML = `
+    <svg width="160" height="160" viewBox="0 0 160 160">${arcs}
+      <text x="80" y="78" text-anchor="middle" font-size="26" font-weight="800" fill="#003DA5">${s.tot}</text>
+      <text x="80" y="96" text-anchor="middle" font-size="11" fill="#64748B">funcionários</text></svg>
+    <div class="leg">${parts.map(p=>`<div><i style="background:${p[2]}"></i>${p[0]}: <b>${p[1]}</b></div>`).join("")}</div>`;
+}
+
+function ord(k){ if(sortK===k) sortD*=-1; else { sortK=k; sortD = k==="nome"?1:-1; } render(); }
+
+function renderTable(){
+  const q = document.getElementById("busca").value.trim().toLowerCase();
+  const f = document.getElementById("filtro").value;
+  let rows = db.filter(r=>{
+    if(q && !r.nome.toLowerCase().includes(q)) return false;
+    if(f==="falta") return r.faltas>0;
+    if(f==="extra") return r.extra>0;
+    if(f==="ambos") return r.faltas>0 && r.extra>0;
+    if(f==="nada") return !r.faltas && !r.extra;
+    if(f==="mark") return r.mark;
+    return true;
+  });
+  rows.sort((a,b)=> sortK==="nome" ? a.nome.localeCompare(b.nome,"pt-BR")*sortD : (a[sortK]-b[sortK])*sortD);
+  document.getElementById("cont").textContent = rows.length+" de "+db.length;
+  document.getElementById("tb").innerHTML = rows.map(r=>{
+    const tag = r.faltas>2 ? '<span class="tag t-e">Atenção</span>' : (r.faltas||r.extra) ? '<span class="tag t-w">Ocorrência</span>' : '<span class="tag t-ok">OK</span>';
+    return `<tr><td>${esc(r.nome)}${r.mark?' <b style="color:var(--ciano)">*</b>':''}</td><td>${r.faltas||"—"}</td><td>${fmt(r.extra)}</td><td>${tag}</td>
+    <td class="act"><button class="btn-s" onclick="abrir(${r.id})">Editar</button><button class="btn-d" onclick="remover(${r.id})">Excluir</button></td></tr>`;
+  }).join("") || '<tr><td colspan="5" style="text-align:center;color:var(--mut);padding:24px">Nenhum funcionário encontrado.</td></tr>';
+}
+
+function render(){ renderKpis(); renderBars(); renderDonut(); renderTable(); }
+
+function abrir(id){
+  editId = id || null;
+  const r = id ? db.find(x=>x.id===id) : {nome:"",faltas:0,extra:0,mark:false};
+  document.getElementById("mt").textContent = id ? "Editar funcionário" : "Novo funcionário";
+  fNome.value = r.nome.replace(/\*$/,""); fFalta.value = r.faltas; fH.value = Math.floor(r.extra/60); fM.value = r.extra%60; fMark.checked = !!r.mark;
+  modal.classList.add("on"); fNome.focus();
+}
+function fechar(){ modal.classList.remove("on") }
+function salvar(){
+  const nome = fNome.value.trim();
+  if(!nome){ alert("Informe o nome do funcionário."); return; }
+  const o = {nome, faltas:Math.max(0,+fFalta.value||0), extra:Math.max(0,(+fH.value||0)*60+Math.min(59,+fM.value||0)), mark:fMark.checked};
+  if(editId){ Object.assign(db.find(x=>x.id===editId), o); }
+  else { o.id = db.reduce((a,r)=>Math.max(a,r.id),0)+1; db.push(o); }
+  persist(); fechar(); render();
+}
+function remover(id){
+  const r = db.find(x=>x.id===id);
+  if(confirm("Excluir "+r.nome+"?")){ db = db.filter(x=>x.id!==id); persist(); render(); }
+}
+function restaurar(){
+  if(confirm("Isso apaga as alterações e volta aos dados originais da planilha. Continuar?")){ db = seed(); persist(); render(); }
+}
+
+function baixar(nome, conteudo, tipo){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([conteudo],{type:tipo}));
+  a.download = nome; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function exportCSV(){
+  const l = ["Nome do funcionário;Dia Falta;Extra 50%"].concat(db.map(r=>`"${r.nome}";${r.faltas||""};${r.extra?fmt(r.extra):""}`));
+  baixar("ponto_azul_logistica.csv","\ufeff"+l.join("\n"),"text/csv;charset=utf-8");
+}
+function exportJSON(){ baixar("backup_ponto_azul.json", JSON.stringify({periodo:periodo.value,dados:db},null,1),"application/json"); }
+function importJSON(inp){
+  const f = inp.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try{
+      const j = JSON.parse(rd.result);
+      if(!Array.isArray(j.dados)) throw 0;
+      db = j.dados; if(j.periodo) periodo.value = j.periodo;
+      persist(); salvarPeriodo(); render();
+    }catch(e){ alert("Arquivo de backup inválido."); } inp.value=""; };
+  rd.readAsText(f);
+}
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") fechar(); if(e.key==="Enter" && modal.classList.contains("on") && e.target.tagName==="INPUT") salvar(); });
+
+load(); render();
+</script>
+</body>
+</html>
