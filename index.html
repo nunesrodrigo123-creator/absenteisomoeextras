@@ -14,9 +14,9 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.4}
-header{background:linear-gradient(120deg,var(--azul-esc),var(--azul) 60%,#0A5BD1);color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(0,30,90,.25)}
+header{background:linear-gradient(120deg,var(--azul-esc),var(--azul) 60%,#0A5BD1);color:#fff;padding:12px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(0,30,90,.25)}
 .brand{display:flex;align-items:center;gap:12px}
-.brand .logo{height:46px;width:auto;max-width:60vw;display:block}
+.brand .logo{height:30px;width:auto;max-width:60vw;display:block}
 .brand .sub{font-size:12px;opacity:.85;letter-spacing:.4px;border-left:1px solid rgba(255,255,255,.35);padding-left:12px}
 .brand .sub b{display:block;font-size:15px;letter-spacing:0}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -110,7 +110,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
       <select id="filtro" onchange="render()">
         <option value="todos">Todos</option>
         <option value="falta">Com falta</option>
-        <option value="extra">Com hora extra</option>
+        <option value="extra">Com hora extra (50% ou 100%)</option>
         <option value="ambos">Falta + extra</option>
         <option value="nada">Sem ocorrência</option>
         <option value="mark">Marcados (*)</option>
@@ -120,7 +120,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
     <div class="tw"><table>
       <thead><tr>
         <th onclick="ord('nome')">Nome ⇅</th><th onclick="ord('faltas')">Dias de falta ⇅</th>
-        <th onclick="ord('extra')">Extra 50% ⇅</th><th>Situação</th><th>Ações</th>
+        <th onclick="ord('extra')">Extra 50% ⇅</th><th onclick="ord('extra100')">Extra 100% ⇅</th><th>Situação</th><th>Ações</th>
       </tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
@@ -133,14 +133,11 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 <div class="modal" id="modal"><div class="box">
   <h2 id="mt">Novo funcionário</h2>
   <label>Nome do funcionário</label><input type="text" id="fNome">
-  <div class="row2">
-    <div><label>Dias de falta</label><input type="number" id="fFalta" min="0" value="0"></div>
-    <div><label>Extra 50% (h)</label><input type="number" id="fH" min="0" value="0"></div>
-  </div>
-  <div class="row2">
-    <div><label>Extra 50% (min)</label><input type="number" id="fM" min="0" max="59" value="0"></div>
-    <div></div>
-  </div>
+  <label>Dias de falta</label><input type="number" id="fFalta" min="0" value="0">
+  <label>Extra 50%</label>
+  <div class="row2"><input type="number" id="fH" min="0" value="0" placeholder="horas"><input type="number" id="fM" min="0" max="59" value="0" placeholder="min"></div>
+  <label>Extra 100%</label>
+  <div class="row2"><input type="number" id="fH100" min="0" value="0" placeholder="horas"><input type="number" id="fM100" min="0" max="59" value="0" placeholder="min"></div>
   <label class="chk"><input type="checkbox" id="fMark"> Marcado com * na planilha</label>
   <div class="foot"><button class="btn-s" onclick="fechar()">Cancelar</button><button class="btn-p" onclick="salvar()">Salvar</button></div>
 </div></div>
@@ -155,10 +152,11 @@ const store = {
   get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
   set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
 };
-function seed(){ return SEED.map((r,i)=>({id:i+1,nome:r[0],faltas:r[1],extra:r[2],mark:r[3]})) }
+function seed(){ return SEED.map((r,i)=>({id:i+1,nome:r[0],faltas:r[1],extra:r[2],mark:r[3],extra100:0})) }
 function load(){
   const s = store.get(KEY);
   try{ db = s ? JSON.parse(s) : seed(); }catch(e){ db = seed(); }
+  db = db.map(r=>Object.assign({extra100:0},r));
   document.getElementById("periodo").value = store.get(KP) || SEED_PERIODO;
 }
 function persist(){ store.set(KEY, JSON.stringify(db)); }
@@ -171,12 +169,16 @@ const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':
 function stats(){
   const tot = db.length;
   const extraMin = db.reduce((a,r)=>a+r.extra,0);
+  const extra100Min = db.reduce((a,r)=>a+(r.extra100||0),0);
   const faltas = db.reduce((a,r)=>a+r.faltas,0);
+  const anyE = r => r.extra>0 || r.extra100>0;
   const comF = db.filter(r=>r.faltas>0).length;
   const comE = db.filter(r=>r.extra>0).length;
-  const nada = db.filter(r=>!r.faltas&&!r.extra).length;
-  const ambos = db.filter(r=>r.faltas>0&&r.extra>0).length;
-  return {tot,extraMin,faltas,comF,comE,nada,ambos};
+  const comE100 = db.filter(r=>r.extra100>0).length;
+  const comEAny = db.filter(anyE).length;
+  const nada = db.filter(r=>!r.faltas&&!anyE(r)).length;
+  const ambos = db.filter(r=>r.faltas>0&&anyE(r)).length;
+  return {tot,extraMin,extra100Min,faltas,comF,comE,comE100,comEAny,nada,ambos};
 }
 
 function renderKpis(){
@@ -185,7 +187,8 @@ function renderKpis(){
   document.getElementById("kpis").innerHTML = `
     <div class="kpi"><small>Funcionários</small><div class="v">${s.tot}</div><div class="d">no quadro</div></div>
     <div class="kpi c2"><small>Total horas extras 50%</small><div class="v">${fmtH(s.extraMin)}</div><div class="d">${s.comE} funcionários com extra</div></div>
-    <div class="kpi c3"><small>Média por quem fez extra</small><div class="v">${fmt(media)}</div><div class="d">horas:minutos</div></div>
+    <div class="kpi c2"><small>Total horas extras 100%</small><div class="v">${s.extra100Min?fmtH(s.extra100Min):"0h"}</div><div class="d">${s.comE100} funcionários com extra 100%</div></div>
+    <div class="kpi c3"><small>Média extra 50%</small><div class="v">${fmt(media)}</div><div class="d">horas:minutos por funcionário</div></div>
     <div class="kpi c4"><small>Total dias de falta</small><div class="v">${s.faltas}</div><div class="d">${s.comF} funcionários com falta</div></div>
     <div class="kpi c5"><small>Sem ocorrência</small><div class="v">${s.nada}</div><div class="d">${s.tot?Math.round(s.nada/s.tot*100):0}% do quadro</div></div>`;
 }
@@ -202,7 +205,7 @@ function renderBars(){
 
 function renderDonut(){
   const s = stats();
-  const so_f = s.comF - s.ambos, so_e = s.comE - s.ambos;
+  const so_f = s.comF - s.ambos, so_e = s.comEAny - s.ambos;
   const parts = [
     ["Sem ocorrência", s.nada, "#16A34A"],
     ["Só hora extra", so_e, "#00A9E0"],
@@ -226,35 +229,35 @@ function renderTable(){
   let rows = db.filter(r=>{
     if(q && !r.nome.toLowerCase().includes(q)) return false;
     if(f==="falta") return r.faltas>0;
-    if(f==="extra") return r.extra>0;
-    if(f==="ambos") return r.faltas>0 && r.extra>0;
-    if(f==="nada") return !r.faltas && !r.extra;
+    if(f==="extra") return r.extra>0 || r.extra100>0;
+    if(f==="ambos") return r.faltas>0 && (r.extra>0||r.extra100>0);
+    if(f==="nada") return !r.faltas && !r.extra && !r.extra100;
     if(f==="mark") return r.mark;
     return true;
   });
   rows.sort((a,b)=> sortK==="nome" ? a.nome.localeCompare(b.nome,"pt-BR")*sortD : (a[sortK]-b[sortK])*sortD);
   document.getElementById("cont").textContent = rows.length+" de "+db.length;
   document.getElementById("tb").innerHTML = rows.map(r=>{
-    const tag = r.faltas>2 ? '<span class="tag t-e">Atenção</span>' : (r.faltas||r.extra) ? '<span class="tag t-w">Ocorrência</span>' : '<span class="tag t-ok">OK</span>';
-    return `<tr><td>${esc(r.nome)}${r.mark?' <b style="color:var(--ciano)">*</b>':''}</td><td>${r.faltas||"—"}</td><td>${fmt(r.extra)}</td><td>${tag}</td>
+    const tag = r.faltas>2 ? '<span class="tag t-e">Atenção</span>' : (r.faltas||r.extra||r.extra100) ? '<span class="tag t-w">Ocorrência</span>' : '<span class="tag t-ok">OK</span>';
+    return `<tr><td>${esc(r.nome)}${r.mark?' <b style="color:var(--ciano)">*</b>':''}</td><td>${r.faltas||"—"}</td><td>${fmt(r.extra)}</td><td>${fmt(r.extra100)}</td><td>${tag}</td>
     <td class="act"><button class="btn-s" onclick="abrir(${r.id})">Editar</button><button class="btn-d" onclick="remover(${r.id})">Excluir</button></td></tr>`;
-  }).join("") || '<tr><td colspan="5" style="text-align:center;color:var(--mut);padding:24px">Nenhum funcionário encontrado.</td></tr>';
+  }).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Nenhum funcionário encontrado.</td></tr>';
 }
 
 function render(){ renderKpis(); renderBars(); renderDonut(); renderTable(); }
 
 function abrir(id){
   editId = id || null;
-  const r = id ? db.find(x=>x.id===id) : {nome:"",faltas:0,extra:0,mark:false};
+  const r = id ? db.find(x=>x.id===id) : {nome:"",faltas:0,extra:0,extra100:0,mark:false};
   document.getElementById("mt").textContent = id ? "Editar funcionário" : "Novo funcionário";
-  fNome.value = r.nome.replace(/\*$/,""); fFalta.value = r.faltas; fH.value = Math.floor(r.extra/60); fM.value = r.extra%60; fMark.checked = !!r.mark;
+  fNome.value = r.nome.replace(/\*$/,""); fFalta.value = r.faltas; fH.value = Math.floor(r.extra/60); fM.value = r.extra%60; fH100.value = Math.floor((r.extra100||0)/60); fM100.value = (r.extra100||0)%60; fMark.checked = !!r.mark;
   modal.classList.add("on"); fNome.focus();
 }
 function fechar(){ modal.classList.remove("on") }
 function salvar(){
   const nome = fNome.value.trim();
   if(!nome){ alert("Informe o nome do funcionário."); return; }
-  const o = {nome, faltas:Math.max(0,+fFalta.value||0), extra:Math.max(0,(+fH.value||0)*60+Math.min(59,+fM.value||0)), mark:fMark.checked};
+  const o = {nome, faltas:Math.max(0,+fFalta.value||0), extra:Math.max(0,(+fH.value||0)*60+Math.min(59,+fM.value||0)), extra100:Math.max(0,(+fH100.value||0)*60+Math.min(59,+fM100.value||0)), mark:fMark.checked};
   if(editId){ Object.assign(db.find(x=>x.id===editId), o); }
   else { o.id = db.reduce((a,r)=>Math.max(a,r.id),0)+1; db.push(o); }
   persist(); fechar(); render();
@@ -273,7 +276,7 @@ function baixar(nome, conteudo, tipo){
   a.download = nome; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function exportCSV(){
-  const l = ["Nome do funcionário;Dia Falta;Extra 50%"].concat(db.map(r=>`"${r.nome}";${r.faltas||""};${r.extra?fmt(r.extra):""}`));
+  const l = ["Nome do funcionário;Dia Falta;Extra 50%;Extra 100%"].concat(db.map(r=>`"${r.nome}";${r.faltas||""};${r.extra?fmt(r.extra):""};${r.extra100?fmt(r.extra100):""}`));
   baixar("ponto_azul_logistica.csv","\ufeff"+l.join("\n"),"text/csv;charset=utf-8");
 }
 function exportJSON(){ baixar("backup_ponto_azul.json", JSON.stringify({periodo:periodo.value,dados:db},null,1),"application/json"); }
@@ -283,7 +286,7 @@ function importJSON(inp){
   rd.onload = () => { try{
       const j = JSON.parse(rd.result);
       if(!Array.isArray(j.dados)) throw 0;
-      db = j.dados; if(j.periodo) periodo.value = j.periodo;
+      db = j.dados.map(r=>Object.assign({extra100:0},r)); if(j.periodo) periodo.value = j.periodo;
       persist(); salvarPeriodo(); render();
     }catch(e){ alert("Arquivo de backup inválido."); } inp.value=""; };
   rd.readAsText(f);
